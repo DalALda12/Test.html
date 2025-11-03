@@ -1,0 +1,325 @@
+Dalal Aldablan, [11/3/2025 2:04 PM]
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>اختبر قوة باسووردك</title>
+<style>
+  :root{
+    --bg:#0f1724; --card:#0b1220; --accent:#06b6d4; --muted:#94a3b8; --good:#16a34a; --warn:#f59e0b; --bad:#ef4444;
+  }
+  body{font-family:Inter, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:linear-gradient(180deg,#071023 0%, #081426 100%); color:#e6eef6; margin:0; padding:24px; direction:rtl}
+  .container{max-width:900px;margin:0 auto}
+  header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+  .logo{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#8b5cf6);display:flex;align-items:center;justify-content:center;font-weight:700}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.04); padding:16px;border-radius:12px; box-shadow: 0 6px 18px rgba(2,6,23,0.6); margin-bottom:12px}
+  label{display:block;margin-bottom:8px;color:var(--muted)}
+  input[type="password"], input[type="text"]{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit;font-size:16px}
+  .meter{height:12px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,0.04);margin-top:8px}
+  .meter > i{display:block;height:100%;width:0%;background:var(--bad);transition:width .28s linear}
+  .row{display:flex;gap:12px;align-items:center}
+  .col{flex:1}
+  button{background:var(--accent);border:none;padding:10px 14px;border-radius:10px;color:#042028;font-weight:700;cursor:pointer}
+  .small{font-size:13px;color:var(--muted)}
+  .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:10px}
+  .tip{background:rgba(255,255,255,0.02);padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03)}
+  .leader{margin-top:8px}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:8px;text-align:right;border-bottom:1px dashed rgba(255,255,255,0.03);font-size:14px}
+  .muted{color:var(--muted)}
+  .center{text-align:center}
+  .challenge-area{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .badge{display:inline-block;padding:6px 8px;border-radius:999px;background:rgba(255,255,255,0.03);font-weight:600}
+  footer{margin-top:14px;color:var(--muted);font-size:13px;text-align:center}
+  @media(max-width:640px){ header{flex-direction:column;align-items:flex-end} .row{flex-direction:column} }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo">CY</div>
+    <div>
+      <h2 style="margin:0">اختبر قوة باسووردك</h2>
+      <div class="small">لعبة قصيرة لتعلّم إنشاء كلمات مرور قوية — من عيوني!</div>
+    </div>
+  </header>
+
+  <section class="card">
+    <label>ادخل كلمة المرور للاختبار</label>
+    <input id="pw" type="password" placeholder="اكتب كلمة المرور هنا" autocomplete="off" />
+    <div class="meter" aria-hidden><i id="bar"></i></div>
+    <div style="display:flex;justify-content:space-between;margin-top:8px">
+      <div class="small">قوة: <span id="strengthText" class="badge">—</span></div>
+      <div class="small">إنتروبي (بت): <strong id="entropy">0</strong></div>
+    </div>
+
+    <div style="margin-top:10px" id="feedback"></div>
+
+    <div class="tips" id="suggestions" style="margin-top:10px"></div>
+
+    <div style="margin-top:12px" class="row">
+      <div class="col">
+        <input id="playerName" type="text" placeholder="اسم اللاعب للوحة المتصدرين" />
+      </div>
+      <button id="saveScore">حفظ باللوحة</button>
+      <button id="copyBtn">نسخ كلمة/اقتراح</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 style="margin:0">التحدي السريع</h3>
+      <div class="small muted">أكمل الهدف قبل انتهاء الوقت</div>
+    </div>
+    <div style="margin-top:10px" class="challenge-area">
+      <div class="small">هدف النقاط: <span id="target" class="badge">60</span></div>
+
+Dalal Aldablan, [11/3/2025 2:04 PM]
+<div class="small">وقت: <span id="timeLeft" class="badge">60</span> ثانية</div>
+      <button id="startChallenge">ابدأ التحدي</button>
+      <button id="stopChallenge">إيقاف</button>
+    </div>
+    <div style="margin-top:10px" class="small">قواعد: يدخل اللاعب كلمات مرور ويحصل على نقاط بحسب الإنتروبي والخصائص. حاول الوصول للهدف!</div>
+  </section>
+
+  <section class="card">
+    <h3 style="margin:0 0 8px 0">لوحة المتصدرين</h3>
+    <div class="leader">
+      <table id="leadersTable">
+        <thead><tr><th>الاسم</th><th>الدرجة</th><th class="center">تاريخ</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div style="margin-top:8px" class="small muted">النتائج تحفظ محلياً (localStorage). لمسح اللوحة اعد تحميل الصفحة مع الضغط على Shift.</div>
+  </section>
+
+  <footer class="muted">مصمّم للمعارض والورش — يمكن ربطه بكشك/تابلت أو برمز QR.</footer>
+</div>
+
+<script>
+/* حساب الإنتروبي التقريري:
+   - نحدد مجموعة الحروف المستخدمة (lower, upper, digits, symbols)
+   - poolSize = مجموع أحجام المجموعات المستخدمة
+   - entropyBits = length * log2(poolSize)
+   - نخفض الدرجات إن وُجدت كلمات شائعة، تسلسلات، تكرار أو تواريخ
+*/
+
+const COMMON = [
+  "123456","password","123456789","qwerty","111111","12345678","abc123","password1",
+  "12345","1234567","iloveyou","admin","welcome","إسلام","123123"
+];
+
+function log2(x){ return Math.log(x)/Math.log(2); }
+
+function estimateEntropy(pw){
+  if(!pw) return {bits:0, pool:0};
+  let hasLower = /[a-z\u0621-\u064A]/.test(pw); // include Arabic letters
+  let hasUpper = /[A-Z]/.test(pw);
+  let hasDigits = /[0-9]/.test(pw);
+  let hasSymbols = /[^A-Za-z0-9\u0621-\u064A]/.test(pw);
+  let pool = 0;
+  if(hasLower) pool += 26;
+  if(hasUpper) pool += 26;
+  if(hasDigits) pool += 10;
+  if(hasSymbols) pool += 33; // approximate symbol set
+  // if only Arabic letters used, approximate 28 letters
+  if(!hasLower && !hasUpper && /[\u0621-\u064A]/.test(pw)) pool = 28;
+
+  let bits = pool>0 ? Math.max(0, Math.floor(pw.length * log2(pool))) : 0;
+  return {bits, pool, hasLower, hasUpper, hasDigits, hasSymbols};
+}
+
+function analyzePassword(pw){
+  const info = estimateEntropy(pw);
+  let issues = [];
+  let bonuses = [];
+  // common password
+  if(COMMON.includes(pw.toLowerCase())) issues.push("كلمة شائعة جداً — لا تستخدمها.");
+  // repeated chars
+  if(/(.)\1\1/.test(pw)) issues.push("تكرار متتابع للأحرف (مثال: aaa) يضعف الأمان.");
+  // sequential
+  if(/(?:012|123|234|345|456|567|678|789|890)/.test(pw)) issues.push("سلاسل رقمية متتالية موجودة (مثال: 123).");
+  if(/(?:abc|bcd|cde|def|efg|fgh|ghi|hij|ijk|jkl|klm)/i.test(pw)) issues.push("سلاسل حروف متتالية (مثال: abc).");
+  // date patterns yyyy or ddmm
+  if(/\b(19|20)\d{2}\b/.test(pw)) issues.push("يبدو أنها تحتوي على سنة — تجنّب تواريخ شخصية.");
+  if(/^\d{4}$/.test(pw)) issues.push("أربعة أرقام فقط ضعيفة.");
+  // short length
+  if(pw.length < 8) issues.push("الطول أقل من 8 أحرف — ضع طول أكبر.");
+  // checks for dictionary-ish substrings
+  if(pw.length >= 6 && /[a-z]{5,}/i.test(pw) && !(/[0-9]/.test(pw) || /[^A-Za-z0-9]/.test(pw))) issues.push("يبدو أنها كلمة من قاموس — أضف أرقام ورموز.");
+  // bonuses
+  if(info.bits >= 80) bonuses.push("قوية جداً — ممتازة للحسابات الحساسة.");
+  else if(info.bits >= 60) bonuses.push("قوية — مناسبة لمعظم الاستخدامات.");
+  else if(info.bits >= 40) bonuses.push("متوسطة — حسّن الطول أو أضف رموزًا.");
+  return {info, issues, bonuses};
+}
+
+/* DOM */
+const pwInput = document.getElementById("pw");
+const bar = document.getElementById("bar");
+const strengthText = document.getElementById("strengthText");
+const entropyEl = document.getElementById("entropy");
+const feedback = document.getElementById("feedback");
+const suggestions = document.getElementById("suggestions");
+const copyBtn = document.getElementById("copyBtn");
+const saveScore = document.getElementById("saveScore");
+const playerName = document.getElementById("playerName");
+const leadersTableBody = document.querySelector("#leadersTable tbody");
+const startChallenge = document.getElementById("startChallenge");
+const stopChallenge = document.getElementById("stopChallenge");
+
+Dalal Aldablan, [11/3/2025 2:04 PM]
+const timeLeftEl = document.getElementById("timeLeft");
+const targetEl = document.getElementById("target");
+
+let challenge = {running:false, timer:null, timeLeft:60, target:60, score:0};
+
+function renderSuggestions(lines){
+  suggestions.innerHTML = "";
+  if(lines.length===0){
+    suggestions.innerHTML = '<div class="small muted">لا توجد ملاحظات حالية — رائع!</div>';
+    return;
+  }
+  lines.forEach(l=>{
+    const d = document.createElement("div");
+    d.className = 'tip';
+    d.textContent = l;
+    suggestions.appendChild(d);
+  });
+}
+
+function updateVisuals(pw){
+  const {info, issues, bonuses} = analyzePassword(pw);
+  entropyEl.textContent = info.bits;
+  // determine strength label and bar
+  let pct = Math.min(100, Math.round((info.bits/100)*100));
+  bar.style.width = pct + "%";
+  if(info.bits >= 80){ bar.style.backgroundColor = "var(--good)"; strengthText.textContent = "قوية جداً"; }
+  else if(info.bits >= 60){ bar.style.backgroundColor = "var(--good)"; strengthText.textContent = "قوية"; }
+  else if(info.bits >= 40){ bar.style.backgroundColor = "var(--warn)"; strengthText.textContent = "متوسطة"; }
+  else { bar.style.backgroundColor = "var(--bad)"; strengthText.textContent = "ضعيفة"; }
+
+  // feedback text
+  feedback.innerHTML = "";
+  const ul = document.createElement("div");
+  if(issues.length){
+    const h = document.createElement("div");
+    h.className = 'small muted';
+    h.textContent = "ملاحظات لتحسين كلمة المرور:";
+    feedback.appendChild(h);
+    issues.forEach(it=>{
+      const p = document.createElement("div");
+      p.textContent = "• " + it;
+      feedback.appendChild(p);
+    });
+  } else {
+    const p = document.createElement("div");
+    p.textContent = "لا مشاكل كبيرة مكتشفة — لكن تأكّد من طول كافٍ ورموز غير متوقعة.";
+    feedback.appendChild(p);
+  }
+  // suggestions list
+  const sug = [];
+  sug.push("استخدم طول ≥ 12 حرف إن أمكن.");
+  sug.push("ادمج أحرف كبيرة + صغيرة + أرقام + رموز.");
+  sug.push("تجنّب التواريخ وسلاسل الحروف الواضحة (مثال: 1234 أو qwerty).");
+  bonuses.forEach(b=>sug.unshift(b));
+  renderSuggestions(sug);
+
+  // challenge scoring
+  if(challenge.running){
+    // score contribution: bits capped to 100, bonus for length > 12
+    const scoreNow = Math.min(100, info.bits) + Math.max(0, pw.length - 12) * 2;
+    challenge.score = Math.max(challenge.score, Math.round(scoreNow));
+    targetEl.textContent = challenge.target;
+  }
+}
+
+/* events */
+pwInput.addEventListener("input", (e)=> updateVisuals(e.target.value) );
+
+copyBtn.addEventListener("click", ()=>{
+  const txt = pwInput.value || generateSuggestion();
+  navigator.clipboard?.writeText(txt).then(()=> {
+    copyBtn.textContent = "انسخ ✓";
+    setTimeout(()=> copyBtn.textContent = "نسخ كلمة/اقتراح",800);
+  }).catch(()=> alert("النسخ تعذّر"));
+});
+
+/* simple generator suggestion */
+function generateSuggestion(){
+  // produce pronounceable-ish strong password: two words + number + symbol
+  const words = ["نور","سحاب","قلب","بحر","قمر","شمس","برق","صقر","رائد","سفر"];
+  const w1 = words[Math.floor(Math.random()*words.length)];
+  const w2 = words[Math.floor(Math.random()*words.length)];
+  const num = Math.floor(100 + Math.random()*900);
+  const sym = "!@#%&*";
+  const s = w1 + w2.charAt(0).toUpperCase() + w2.slice(1) + num + sym[Math.floor(Math.random()*sym.length)];
+  return s;
+}
+
+saveScore.addEventListener("click", ()=>{
+  const name = (playerName.value || "غير معروف").trim();
+  const bits = parseInt(entropyEl.textContent) || 0;
+  const score = Math.max(bits, challenge.score || 0);
+  const entry = {name, score, date: new Date().toLocaleString()};
+  const arr = JSON.parse(localStorage.getItem("pw_leaders") || "[]");
+  arr.push(entry);
+  arr.sort((a,b)=>b.score-a.score);
+  localStorage.setItem("pw_leaders", JSON.stringify(arr.slice(0,20)));
+  renderLeaders();
+});
+
+function renderLeaders(){
+  const arr = JSON.parse(localStorage.getItem("pw_leaders") || "[]");
+  leadersTableBody.innerHTML = "";
+  arr.forEach(r=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = <td>${r.name}</td><td>${r.score}</td><td class="center muted">${r.date}</td>;
+
+Dalal Aldablan, [11/3/2025 2:04 PM]
+leadersTableBody.appendChild(tr);
+  });
+}
+
+/* challenge logic */
+startChallenge.addEventListener("click", ()=>{
+  if(challenge.running) return;
+  challenge.running = true;
+  challenge.timeLeft = 60;
+  challenge.score = 0;
+  challenge.target = 60 + Math.floor(Math.random()*40); // randomized target 60..100
+  targetEl.textContent = challenge.target;
+  timeLeftEl.textContent = challenge.timeLeft;
+  startChallenge.disabled = true;
+  stopChallenge.disabled = false;
+  challenge.timer = setInterval(()=>{
+    challenge.timeLeft--;
+    timeLeftEl.textContent = challenge.timeLeft;
+    if(challenge.timeLeft <= 0){ finishChallenge(); }
+  },1000);
+});
+
+stopChallenge.addEventListener("click", finishChallenge);
+
+function finishChallenge(){
+  if(!challenge.running) return;
+  challenge.running = false;
+  clearInterval(challenge.timer);
+  startChallenge.disabled = false;
+  stopChallenge.disabled = true;
+  alert("انتهى التحدي! درجتك: " + (challenge.score || 0) + "\nاحفظ نتيجتك بلوحة المتصدرين إذا رغبتِ.");
+  // reset
+  timeLeftEl.textContent = 60;
+}
+
+/* init */
+renderLeaders();
+updateVisuals("");
+// convenience: Shift+Reload clears leaders (info for المعرض)
+window.addEventListener('keydown',(e)=>{ if(e.key==='Shift') window.shiftKeyPressed=true; });
+window.addEventListener('beforeunload',(e)=>{ if(window.shiftKeyPressed){ localStorage.removeItem("pw_leaders"); } });
+
+</script>
+</body>
+</html>
